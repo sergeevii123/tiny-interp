@@ -1,9 +1,9 @@
 # tiny-interp (study base)
 
-Toy-scale scaffold for Anthropic's Interpretability research-engineer
-example projects: "Garcon" (instrument an LLM, extract internal
-activations) + steered inference — at toy scale, on a 2-layer transformer
-trained on modular addition (the grokking task).
+Toy-scale scaffold for mechanistic interpretability: instrument a small
+transformer, extract its internal activations, probe and patch them, and
+steer its output — on a 2-layer transformer trained on modular addition
+(the grokking task).
 
 Task: [a, +, b, =] -> (a+b) % 113. The sum is never written out, so it
 must be computed in hidden state.
