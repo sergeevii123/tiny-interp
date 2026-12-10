@@ -27,8 +27,11 @@ def corrupt(ids, rng=None):
 
 
 def logit_diff(logits, correct, wrong):
-    """How much the model prefers `correct` over `wrong` at the '=' position."""
-    return (logits[:, 3, correct] - logits[:, 3, wrong]).mean().item()
+    """Mean '=' logit difference for shared or per-example class IDs."""
+    rows = torch.arange(len(logits), device=logits.device)
+    correct = torch.as_tensor(correct, device=logits.device).flatten()
+    wrong = torch.as_tensor(wrong, device=logits.device).flatten()
+    return (logits[rows, 3, correct] - logits[rows, 3, wrong]).mean().item()
 
 
 def patch_run(model, clean_ids, corrupt_ids, layer, pos):

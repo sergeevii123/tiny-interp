@@ -64,7 +64,11 @@ def main():
     print(f"train acc: {accuracy(model, train_pairs):.3f}  "
           f"test acc: {accuracy(model, test_pairs):.3f}  "
           f"({time.time() - t0:.0f}s)")
-    torch.save({"state": model.state_dict(), "P": P, "d": args.d}, args.out)
+    torch.save(
+        {"state": model.state_dict(), "P": P, "d": args.d,
+         "seed": args.seed, "train_frac": args.train_frac},
+        args.out,
+    )
     print("saved", args.out)
 
 

@@ -1,7 +1,6 @@
 """Modular addition (mod P). The grokking task: [a, +, b, =] -> (a+b) % P.
 
-Train/test split is by PAIR: held-out (a, b) pairs never appear in training,
-so test accuracy measures generalisation, not memorisation.
+The train/test split keeps (a, b) and (b, a) together.
 """
 import random
 
@@ -18,10 +17,14 @@ def all_pairs():
 
 
 def split_pairs(train_frac=0.7, seed=0):
-    pairs = all_pairs()
+    pairs = [(a, b) for a, b in all_pairs() if a <= b]
     random.Random(seed).shuffle(pairs)
     n = int(len(pairs) * train_frac)
-    return pairs[:n], pairs[n:]
+    train, test = pairs[:n], pairs[n:]
+    return (
+        train + [(b, a) for a, b in train if a != b],
+        test + [(b, a) for a, b in test if a != b],
+    )
 
 
 def make_batch(n, pairs, rng=None):

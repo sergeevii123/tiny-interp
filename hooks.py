@@ -29,8 +29,9 @@ class Capture:
 
     def __enter__(self):
         mods = dict(self.model.named_modules())
-        for name in self.names:
-            self._handles.append(mods[name].register_forward_hook(self._hook(name)))
+        modules = [(name, mods[name]) for name in self.names]
+        for name, module in modules:
+            self._handles.append(module.register_forward_hook(self._hook(name)))
         return self.cache
 
     def __exit__(self, *a):
