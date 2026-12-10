@@ -12,8 +12,7 @@ must be computed in hidden state.
 
     pip install -r requirements.txt
     python smoke.py        # shapes + hooks, no full training
-    python train.py        # ~10 min on this VM; converged by ~600 steps,
-                           # so --steps 800 is a quick run (train acc ~1.0)
+    python train.py         
 
 ## TODO (yours)
 
