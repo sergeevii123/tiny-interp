@@ -1,6 +1,6 @@
-# tiny-interp (study base)
+# tiny-interp
 
-Toy-scale scaffold for mechanistic interpretability: instrument a small
+Example for mechanistic interpretability: instrument a small
 transformer, extract its internal activations, probe and patch them, and
 steer its output — on a 2-layer transformer trained on modular addition
 (the grokking task).
