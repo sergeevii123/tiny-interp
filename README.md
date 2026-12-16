@@ -14,7 +14,7 @@ must be computed in hidden state.
     python smoke.py        # shapes + hooks, no full training
     python train.py         
 
-## TODO (yours)
+## parts
 
 - `probe.py`: linear probes — which layer first carries (a+b) % P?
 
