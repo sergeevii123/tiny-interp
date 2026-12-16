@@ -17,6 +17,20 @@ must be computed in hidden state.
 ## TODO (yours)
 
 - `probe.py`: linear probes — which layer first carries (a+b) % P?
+
+```
+python probe.py
+
+blocks.0 a accuracy tensor(0.6130)
+blocks.1 a accuracy tensor(0.8840)
+blocks.0 b accuracy tensor(0.6215)
+blocks.1 b accuracy tensor(0.8885)
+blocks.0 (a+b) % P accuracy tensor(0.2380)
+blocks.1 (a+b) % P accuracy tensor(1.)
+```
+This means that information of mod sum is carried in ouput embedding of blocks.1. The linear probe can be trained to recover it
+
+
 - `patch.py`: activation patching — which layer/position is causally necessary?
 - `sae.py`: sparse autoencoder on the residual stream — what features emerge?
 - `steer.py`: steering vector — shift the output, before/after demo.
