@@ -24,29 +24,27 @@ def accuracy(model, pairs, n=2000, batch=512):
     return correct / total
 
 
-def train(model, train_pairs, steps=2000, batch=512, lr=3e-3, wd=0.0,
+def train(model, train_pairs, test_pairs, steps=2000, batch=512, lr=3e-3, wd=0.0,
           log_every=200, seed=0):
     torch.manual_seed(seed)
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=wd)
-    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=steps)
     for step in range(1, steps + 1):
         ids, ans = make_batch(batch, train_pairs)
         loss = F.cross_entropy(model(ids)[:, 3], ans)
         opt.zero_grad()
         loss.backward()
         opt.step()
-        sched.step()
         if step % log_every == 0 or step == 1:
-            print(f"step {step:5d}  loss {loss.item():.4f}")
+            print(f"step {step:5d}  loss {loss.item():.4f}", f"train acc: {accuracy(model, train_pairs):.3f}", f"test acc: {accuracy(model, test_pairs):.3f}")
     return model
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--steps", type=int, default=2000)
+    ap.add_argument("--steps", type=int, default=5000)
     ap.add_argument("--batch", type=int, default=512)
     ap.add_argument("--lr", type=float, default=3e-3)
-    ap.add_argument("--wd", type=float, default=0.0)
+    ap.add_argument("--wd", type=float, default=0.1)
     ap.add_argument("--d", type=int, default=128)
     ap.add_argument("--train-frac", type=float, default=0.7)
     ap.add_argument("--seed", type=int, default=0)
@@ -59,7 +57,7 @@ def main():
     model = TinyAdd(P=P, d=args.d)
     print("params:", sum(p.numel() for p in model.parameters()))
     t0 = time.time()
-    train(model, train_pairs, steps=args.steps, batch=args.batch,
+    train(model, train_pairs, test_pairs, steps=args.steps, batch=args.batch,
           lr=args.lr, wd=args.wd, seed=args.seed)
     print(f"train acc: {accuracy(model, train_pairs):.3f}  "
           f"test acc: {accuracy(model, test_pairs):.3f}  "
