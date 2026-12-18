@@ -34,6 +34,6 @@ scores[:, 3] = torch.tensor([[10., 1.], [2., 20.]])
 assert logit_diff(scores, [0, 1], [1, 0]) == 13.5
 
 list_points(m)
-train(m, train_pairs, steps=20, batch=64, log_every=10)
+train(m, train_pairs, test_pairs, steps=20, batch=64, log_every=10)
 print("20-step train acc:", round(accuracy(m, train_pairs, n=512), 3))
 print("smoke OK — model + hooks run; probes/patching/SAE/steering are TODOs")

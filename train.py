@@ -1,6 +1,7 @@
 """Train the toy transformer on modular addition. Actually runs — this is
 the one implemented script; probes / patching / SAE / steering are TODOs."""
 import argparse
+from pathlib import Path
 import random
 import time
 
@@ -25,7 +26,7 @@ def accuracy(model, pairs, n=2000, batch=512):
 
 
 def train(model, train_pairs, test_pairs, steps=2000, batch=512, lr=3e-3, wd=0.0,
-          log_every=200, seed=0):
+          log_every=200, seed=0, accuracy_history=None):
     torch.manual_seed(seed)
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=wd)
     for step in range(1, steps + 1):
@@ -34,9 +35,29 @@ def train(model, train_pairs, test_pairs, steps=2000, batch=512, lr=3e-3, wd=0.0
         opt.zero_grad()
         loss.backward()
         opt.step()
-        if step % log_every == 0 or step == 1:
-            print(f"step {step:5d}  loss {loss.item():.4f}", f"train acc: {accuracy(model, train_pairs):.3f}", f"test acc: {accuracy(model, test_pairs):.3f}")
+        if step % log_every == 0 or step == 1 or step == steps:
+            train_acc = accuracy(model, train_pairs)
+            test_acc = accuracy(model, test_pairs)
+            print(f"step {step:5d}  loss {loss.item():.4f}  "
+                  f"train acc: {train_acc:.3f}  "
+                  f"test acc: {test_acc:.3f}")
+            if accuracy_history is not None:
+                accuracy_history.append((step, train_acc, test_acc))
     return model
+
+
+def plot_accuracy(history, path):
+    from matplotlib.figure import Figure
+
+    steps, train_accs, test_accs = zip(*history)
+    fig = Figure(figsize=(8, 5))
+    ax = fig.subplots()
+    ax.plot(steps, train_accs, marker=".", label="Train")
+    ax.plot(steps, test_accs, marker=".", label="Test")
+    ax.set(xlabel="Training step", ylabel="Accuracy", ylim=(0, 1.02))
+    ax.legend()
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
 
 
 def main():
@@ -57,8 +78,9 @@ def main():
     model = TinyAdd(P=P, d=args.d)
     print("params:", sum(p.numel() for p in model.parameters()))
     t0 = time.time()
+    accuracy_history = []
     train(model, train_pairs, test_pairs, steps=args.steps, batch=args.batch,
-          lr=args.lr, wd=args.wd, seed=args.seed)
+          lr=args.lr, wd=args.wd, seed=args.seed, accuracy_history=accuracy_history)
     print(f"train acc: {accuracy(model, train_pairs):.3f}  "
           f"test acc: {accuracy(model, test_pairs):.3f}  "
           f"({time.time() - t0:.0f}s)")
@@ -68,6 +90,9 @@ def main():
         args.out,
     )
     print("saved", args.out)
+    plot_path = Path(args.out).with_suffix(".accuracy.png")
+    plot_accuracy(accuracy_history, plot_path)
+    print("saved", plot_path)
 
 
 if __name__ == "__main__":
