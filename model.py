@@ -32,7 +32,9 @@ class Attention(nn.Module):
 class MLP(nn.Module):
     def __init__(self, d):
         super().__init__()
-        self.net = nn.Sequential(nn.Linear(d, 4 * d), nn.GELU(), nn.Linear(4 * d, d))
+        self.net = nn.Sequential(nn.Linear(d, 4 * d), 
+                                 nn.GELU(), 
+                                 nn.Linear(4 * d, d))
 
     def forward(self, x):
         return self.net(x)

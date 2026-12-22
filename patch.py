@@ -9,9 +9,10 @@ import random
 
 import torch
 
-from data import P, PLUS, EQ
+from data import P, PLUS, EQ, make_batch, split_pairs
 from hooks import Capture
-
+from model import TinyAdd
+from copy import deepcopy as copy
 
 def corrupt(ids, rng=None):
     """Same a, new random b' != b. Returns corrupted ids."""
@@ -35,19 +36,48 @@ def logit_diff(logits, correct, wrong):
 
 
 def patch_run(model, clean_ids, corrupt_ids, layer, pos):
-    # TODO: run clean, run corrupted, then run clean again with the residual
-    # stream at `layer`, position `pos` overwritten by the corrupted run's
-    # activations (forward hook that writes into the output). Sweep layer
-    # in {0, 1} x position in {0..3} and report logit_diff recovery:
-    #   (patched - corrupted) / (clean - corrupted).
-    # Expect: patching late + at '=' kills the answer; patching early or at
-    # 'a' does little. That is the causal localisation the probes only hint at.
-    raise NotImplementedError("TODO 2: implement the patching sweep")
+    def hook(module, inputs, output):
+        output = output.clone()
+        output[:, pos, :] = patch
+        return output
+    
+    clean_logits = model(clean_ids)
+    with Capture(model) as cap:
+        corrupted_logits = model(corrupt_ids)
+
+    patch = cap[f"blocks.{layer}"][:, pos, :]
+    handle = model.blocks[layer].register_forward_hook(hook)
+    patched_logits = model(clean_ids)
+    handle.remove()
+
+    # - 1 — patched behavior matches clean.
+    # - 0 — patched behavior matches corrupted.
+    # - 0.5 — halfway between them.
+    # if throught patch we get same ans as corrupted - we are successful
+    patched = logit_diff(logits= patched_logits, correct=clean_ids[:,-1], wrong=corrupt_ids[:,-1])
+    corrupted = logit_diff(logits= corrupted_logits, correct=clean_ids[:,-1], wrong=corrupt_ids[:,-1])
+    clean = logit_diff(logits= clean_logits, correct=clean_ids[:,-1], wrong=corrupt_ids[:,-1])
+    
+    return (patched - corrupted) / (clean - corrupted)
 
 
 def main():
-    # TODO: load ckpt.pt, build clean/corrupt pairs, sweep layer x position.
-    raise NotImplementedError("TODO 2: wire up main()")
+    
+    model = TinyAdd(P=P, d=128)
+    model.load_state_dict(torch.load("ckpt.pt")['state'])
+    train_pairs, _ = split_pairs(0.7, 0)
+    clean_ids, ans = make_batch(10, train_pairs)
+    
+    corrupted_ids = corrupt(clean_ids)
+    # pos token
+    # 0   a
+    # 1   +
+    # 2   b
+    # 3   =
+    for layer,ln in zip(range(2), ['blocks.0', 'blocks.1']):
+        for pos,pn in zip(range(4), ['a','+','b','=']):
+            print(f"patching {ln} {pn}",  patch_run(model, clean_ids, corrupted_ids, layer, pos))
+
 
 
 if __name__ == "__main__":

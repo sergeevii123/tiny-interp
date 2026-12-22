@@ -50,6 +50,19 @@ This means that information of mod sum is carried in ouput embedding of blocks.1
 
 
 - `patch.py`: activation patching — which layer/position is causally necessary?
+```
+patching blocks.0 a 1.0
+patching blocks.0 + 1.0
+patching blocks.0 b 0.5144257903021177
+patching blocks.0 = 0.49753897159092253
+patching blocks.1 a 1.0
+patching blocks.1 + 1.0
+patching blocks.1 b 1.0
+patching blocks.1 = 0.0
+```
+Patching last layer at position of equal sign before predicting the answer makes model predict the corrupted answer. 
+Interestingly that if we patch first layer b or = then we are getting closer to corrupted answer as well -> first block state for b and = influences final prediction more.
+
 - `sae.py`: sparse autoencoder on the residual stream — what features emerge?
 - `steer.py`: steering vector — shift the output, before/after demo.
 
