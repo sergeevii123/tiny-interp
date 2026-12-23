@@ -53,8 +53,8 @@ This means that information of mod sum is carried in ouput embedding of blocks.1
 ```
 patching blocks.0 a 1.0
 patching blocks.0 + 1.0
-patching blocks.0 b 0.5144257903021177
-patching blocks.0 = 0.49753897159092253
+patching blocks.0 b 0.6759823687706299
+patching blocks.0 = 0.4142229872812623
 patching blocks.1 a 1.0
 patching blocks.1 + 1.0
 patching blocks.1 b 1.0

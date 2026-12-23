@@ -65,8 +65,8 @@ def main():
     
     model = TinyAdd(P=P, d=128)
     model.load_state_dict(torch.load("ckpt.pt")['state'])
-    train_pairs, _ = split_pairs(0.7, 0)
-    clean_ids, ans = make_batch(10, train_pairs)
+    _, test_pairs = split_pairs(0.7, 0)
+    clean_ids, ans = make_batch(10, test_pairs)
     
     corrupted_ids = corrupt(clean_ids)
     # pos token
