@@ -6,7 +6,9 @@ activation with known variables (a, b, a+b, a-b mod P).
 """
 import torch
 import torch.nn as nn
-
+from hooks import Capture
+from model import TinyAdd
+from data import P, all_pairs, make_batch, split_pairs
 
 class SAE(nn.Module):
     def __init__(self, d, m=None):
@@ -22,9 +24,15 @@ class SAE(nn.Module):
 
 
 def collect_resid(model, pairs, n=4000, batch=512):
-    # TODO: reuse hooks.Capture to gather blocks.1 activations at the '='
-    # position over n examples. Returns (n, d).
-    raise NotImplementedError("TODO 3: collect residual-stream activations")
+    equal_acts = torch.zeros((n,128))
+    with torch.no_grad():
+        for i in range(0, n, batch):
+            ids, _ = make_batch(min(batch, n - i), pairs)
+            with Capture(model) as cap:
+                model(ids)
+            equal_acts[i:i+batch,:] = cap['blocks.1'][:, 3, :]
+    print(equal_acts)
+    return equal_acts
 
 
 def train_sae(sae, acts):
@@ -43,7 +51,10 @@ def interpret(sae, acts, labels):
 
 def main():
     # TODO: load ckpt.pt, collect, train, interpret.
-    raise NotImplementedError("TODO 3: wire up main()")
+    model = TinyAdd(P=P, d=128)
+    model.load_state_dict(torch.load("ckpt.pt")['state'])
+    train_pairs, test_pairs = split_pairs(0.7, 0)
+    collect_resid(model, train_pairs)
 
 
 if __name__ == "__main__":
