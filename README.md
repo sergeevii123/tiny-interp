@@ -46,7 +46,11 @@ blocks.1 b accuracy tensor(0.1555)
 blocks.0 (a+b) % P accuracy tensor(0.4265)
 blocks.1 (a+b) % P accuracy tensor(1.)
 ```
-This means that information of mod sum is carried in ouput embedding of blocks.1. The linear probe can be trained to recover it
+Information of mod sum can be recovered from the activation '=' of blocks.1 with linear probe trained to recover it -> this is trival because model own prediction head reads it. More interesting is how much we can recover before.
+
+The closest is output of block0 (first layer) but predictability on train is much better than on test. Does it mean we can't solve this task with 1 layer transformer or I didn't train long enough?
+
+A one layer transformer can sovle this task as being pointed out [here](https://arxiv.org/pdf/2301.05217#page=3) so it means because I'm using 2 layers model formed to produce an intermediate representation on layer 1 and doen't need to fully solve the problem. Next layer will do the rest of computation. 
 
 
 - `patch.py`: activation patching — which layer/position is causally necessary?
