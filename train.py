@@ -70,12 +70,13 @@ def main():
     ap.add_argument("--train-frac", type=float, default=0.7)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", default="ckpt.pt")
+    ap.add_argument("--layers", type=int, default=2)
     args = ap.parse_args()
 
     torch.manual_seed(args.seed)
     random.seed(args.seed)
     train_pairs, test_pairs = split_pairs(args.train_frac, args.seed)
-    model = TinyAdd(P=P, d=args.d)
+    model = TinyAdd(P=P, d=args.d, layers=args.layers)
     print("params:", sum(p.numel() for p in model.parameters()))
     t0 = time.time()
     accuracy_history = []

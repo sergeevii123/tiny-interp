@@ -52,6 +52,15 @@ The closest is output of block0 (first layer) but predictability on train is muc
 
 A one layer transformer can sovle this task as being pointed out [here](https://arxiv.org/pdf/2301.05217#page=3) so it means because I'm using 2 layers model formed to produce an intermediate representation on layer 1 and doen't need to fully solve the problem. Next layer will do the rest of computation. 
 
+Proof that this repo solves mod math with one layer:
+```
+python train.py --layers 1 --out ckpt1.pt
+params: 228992
+step     1  loss 4.9041  train acc: 0.011  test acc: 0.013
+...
+step  8000  loss 0.0017  train acc: 1.000  test acc: 1.000
+```
+![ckpt1.accuracy.png](./ckpt1.accuracy.png)
 
 - `patch.py`: activation patching — which layer/position is causally necessary?
 ```
